@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Etch-A-Sketch</title>
+    <style>
+      #container {
+        display: flex;
+        overflow: hidden;
+        flex-wrap: wrap;
+        width: 600px;
+        height: 600px;
+      }
+      .innerDiv{
+        border: solid 1px;
+        border-color: gray;
+        display: flex;
+        box-sizing: border-box;
+        filter: brightness(100%);
+      }
+
+    </style>
+  </head>
+
+  <body>
+
+    <button id="resetGrid">Resize the Grid?</button>
+    <div id="container">
+        
+    </div>
+
+    <script>
+      const mainContainer = document.getElementById('container');
+
+      function createSquareGrid(num){
+        let squareSize = num;
+        let totalSquare = squareSize * squareSize;
+        let cellSize = 100 / squareSize;
+
+        for(let i = 0; i < totalSquare; i++){
+          const divGrid = document.createElement('div');
+          divGrid.classList.add('innerDiv');
+          divGrid.style.width = `${cellSize}%`;
+          divGrid.style.height = `${cellSize}%`;
+          mainContainer.appendChild(divGrid);
+        }
+
+        //change color of grid by hovering mouse or cursor
+
+        mainContainer.addEventListener("mouseover", (event) => {
+          let colorBg = getRandomHexColor();
+          let gridItem = event.target;
+          gridItem.style.backgroundColor = colorBg;
+
+          let brightElement = getBrightness(gridItem) - 0.1;
+          console.log(brightElement);
+          gridItem.style.filter = `brightness(${brightElement})`;
+        
+        });
+      }
+
+      createSquareGrid(10);
+      
+      function getRandomHexColor() {
+        // Generate a random integer between 0 and 16777215 (FFFFFF in hex)
+        const randomColor = Math.floor(Math.random() * 16777215);
+
+        // Convert the integer to a hexadecimal string and pad with leading zeros if needed
+        const hexColor = "#" + randomColor.toString(16).padStart(6, '0');
+        return hexColor;
+      }
+
+      function getBrightness(element){
+        // 1. Get the computed CSS style of the element
+        const styleSheet = window.getComputedStyle(element);
+        const filterString = styleSheet.getPropertyValue('filter');
+        // 2. Use a regular expression to find the brightness() function
+        const matched = filterString.match(/brightness\((.*?)\)/);
+        // 3. If a match is found, extract and return the value as a float
+        if (matched && matched[1]) {
+          // The value can be a number (e.g., "1.5") or a percentage (e.g., "150%")
+          const value = matched[1];
+          if (value.endsWith('%')) {
+            return parseFloat(value) / 100;
+          }
+          return parseFloat(value);
+          } 
+      }
+  
+      const resetBtn = document.getElementById('resetGrid');
+      resetBtn.addEventListener('click', ()=>{
+        let input = prompt("Please enter new dimension or unit");
+        let newSize = 0;
+        if (input != null && newSize <= 100){
+          newSize = input;
+        }
+        else{
+          console.log("Input is invalid");
+          alert("Input is invalid");
+        }
+
+        while (mainContainer.firstChild){
+          mainContainer.removeChild(mainContainer.firstChild);
+        }
+
+        createSquareGrid(newSize);
+
+
+        // for(let i = 0; i < squareSize; i++){
+        // const divRow = document.createElement('div');
+        // divRow.classList.add('innerDiv');
+        //   for(let j =0; j < squareSize; j++){
+        //     const divColumn = document.createElement('div');
+        //     divColumn.classList.add('innerDivCol');
+        //     divRow.appendChild(divColumn);
+        //   }
+        // mainContainer.appendChild(divRow);
+        // }
+      })
+    </script> 
+  </body>
+</html>
